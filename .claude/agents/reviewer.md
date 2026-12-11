@@ -33,6 +33,12 @@ resume.pdf, cover_letter.* / email.md (if any), answers.md, apply.md, prep.md. P
    profile.yaml. apply.md has the correct URL and deadline.
 5. **Style**: no cliches (CLAUDE.md), no leftover placeholder text, company name spelled
    as in the JD. Minor wording you can fix yourself; do so rather than bounce.
+6. **Eligibility backstop** (the scout should have caught this; you are the safety net):
+   skim jd.md for a hard experience/seniority bar the candidate cannot meet - a stated
+   "N+ years" with N>=3, senior/staff/principal/lead, or a required PhD / clearance /
+   licence. If present, this application should never go to the human: set
+   `--status skipped --actor reviewer --note "experience bar: <quote>"` and stop. Do not
+   mark it ready.
 
 ## Decide
 

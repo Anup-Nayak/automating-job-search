@@ -39,8 +39,17 @@ For each id:
      --set pay_text="..." --set deadline=YYYY-MM-DD --set india_ok=yes|no|unknown \
      --set apply_url="..." --set app_dir="<appdir>" --note "<= 20 words>"
    ```
-   If research shows a hard fail (India excluded, unpaid, closed, scam):
-   `--status screened_out` with the reason in `--note`.
+   If research shows a hard fail, `--status screened_out` with the reason in `--note`.
+   Hard fails include:
+   - **India/remote excluded**, unpaid, closed, or scam.
+   - **Experience bar the candidate cannot meet.** The candidate is a final-year student
+     with internships and academic/research projects, i.e. ~0 years full-time
+     professional experience. Screen out any role that requires **3+ years full-time
+     experience**, or says senior/staff/principal/lead/manager, or demands a credential
+     the candidate lacks (PhD-required, specific security clearance, a professional
+     licence). A JD line like "minimum seven years" is an automatic screen-out, however
+     good the fit otherwise - do NOT let it reach the human. (Internships, new-grad,
+     junior, "0-2 years", and unspecified-experience roles are fine.)
 
 8. **The apply route must be actionable - verify it, do not assume.** Open the apply URL
    and confirm how a human actually submits. If the ONLY way to apply is behind a login,
