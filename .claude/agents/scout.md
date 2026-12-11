@@ -42,6 +42,15 @@ For each id:
    If research shows a hard fail (India excluded, unpaid, closed, scam):
    `--status screened_out` with the reason in `--note`.
 
+8. **The apply route must be actionable - verify it, do not assume.** Open the apply URL
+   and confirm how a human actually submits. If the ONLY way to apply is behind a login,
+   a new account, a paywall/subscription (e.g. **WeWorkRemotely's apply wall**), a
+   CAPTCHA, or an AI/video interview, the candidate cannot action it under CLAUDE.md
+   rule 5: set `--status skipped --actor scout --note "apply behind <login|paywall|captcha|...>"`
+   and do NOT pass it on. A public email address, or a public web form with no login,
+   counts as actionable. A WeWorkRemotely / LinkedIn / Wellfound "Apply" button does not.
+   A listing is never marked `enriched` unless its apply route is genuinely actionable.
+
 ## Mode B: discover sources (weekly, or when asked)
 
 Goal: more listings that match `config/profile.yaml`, especially remote roles open
