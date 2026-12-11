@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m jobagent *)",
+      "Bash(python -m jobagent *)",
+      "Bash(latexmk *)",
+      "Bash(pdflatex *)",
+      "Bash(pdftotext *)",
+      "Bash(pdfinfo *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(diff *)",
+      "Bash(grep *)",
+      "Read",
+      "Edit",
+      "Write",
+      "WebSearch",
+      "WebFetch"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "Bash(rm -rf *)",
+      "Bash(curl * -d *)",
+      "Bash(curl * --data *)",
+      "Read(./.env)"
+    ]
+  }
+}
