@@ -228,15 +228,23 @@ def cmd_quickready(a):
 
 def cmd_apply_email(a):
     from . import apply
-    res = apply.send_one(a.id, dry=a.dry, force=a.force, to_override=a.to)
+    res = apply.send_one(a.id, dry=a.dry, force=a.force, to_override=a.to,
+                         verify=not a.no_verify)
     if not a.dry:
         print(json.dumps(res))
     sys.exit(0 if (res.get("sent") or res.get("dry")) else 1)
 
 
+def cmd_verify_email(a):
+    from . import emailcheck
+    res = emailcheck.check(a.address, probe=not a.no_probe, from_addr=a.sender or "")
+    print(json.dumps(res))
+    sys.exit(0 if res.get("ok") else 1)
+
+
 def cmd_autoapply(a):
     from . import apply
-    res = apply.scan(dry=a.dry, force=a.force)
+    res = apply.scan(dry=a.dry, force=a.force, verify=not a.no_verify)
     summary = {k: res[k] for k in ("enabled", "candidates", "sent", "postings", "outreach") if k in res}
     print(json.dumps(summary))
     for r in res.get("results", []):
@@ -446,9 +454,15 @@ def main(argv=None):
     sp.add_argument("--dry", action="store_true", help="preview the email, send nothing")
     sp.add_argument("--force", action="store_true", help="send even if not 'ready' / already applied")
     sp.add_argument("--to", help="TEST: send to this address instead; leaves the ledger untouched")
+    sp.add_argument("--no-verify", action="store_true", help="skip recipient deliverability check")
+    sp = add("verify-email", cmd_verify_email, "check whether an address is deliverable (MX + SMTP probe)")
+    sp.add_argument("address")
+    sp.add_argument("--no-probe", action="store_true", help="MX check only, skip the SMTP RCPT probe")
+    sp.add_argument("--sender", help="MAIL FROM to use for the probe (default postmaster@localhost)")
     sp = add("autoapply", cmd_autoapply, "send every ready email application (respects auto_apply.enabled)")
     sp.add_argument("--dry", action="store_true", help="preview only, send nothing")
     sp.add_argument("--force", action="store_true", help="ignore the enabled flag (manual run)")
+    sp.add_argument("--no-verify", action="store_true", help="skip recipient deliverability check")
     sp = add("import-outreach", cmd_import_outreach, "load funded-company email targets into the cold lane")
     sp.add_argument("--file", default="proposals/funded_outreach.yaml")
     sp.add_argument("--dry", action="store_true", help="show what would be imported, write nothing")

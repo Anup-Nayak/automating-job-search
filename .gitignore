@@ -17,6 +17,7 @@ config/settings.yaml
 docs/ACCOUNTS.md
 proposals/funded_companies.md
 proposals/funded_outreach.yaml
+proposals/hn_email_leads.yaml
 MANUAL_TODAY.md
 inbox/
 *.aux

@@ -54,11 +54,15 @@ def _is_outreach(source: str | None) -> bool:
     return s.startswith("funded") or s.startswith("outreach")
 
 
-def send_one(lid: str, dry: bool = False, force: bool = False, to_override: str | None = None) -> dict:
+def send_one(lid: str, dry: bool = False, force: bool = False,
+             to_override: str | None = None, verify: bool = True) -> dict:
     """Send one email application. Returns a result dict; never raises on a soft skip.
 
     to_override makes this a TEST send: the email goes to that address instead of the
     posted one, and the ledger/ntfy are left untouched (nothing is marked applied).
+
+    verify (default on) validates the recipient before sending, so a dead address is
+    caught before we spend a send and take a bounce. See emailcheck for the contract.
     """
     test = bool(to_override)
     aa, sender, password, host, port = _cfg()
@@ -102,6 +106,24 @@ def send_one(lid: str, dry: bool = False, force: bool = False, to_override: str 
                               "+ APPLY_COLD_EMAIL_APP_PASSWORD (never the personal Gmail)"}
     else:
         from_addr, smtp_pass = sender, password
+
+    # Validate the recipient(s) before spending a send on them. A bounce - especially
+    # from the capped cold-outreach account - hurts sender reputation, so we refuse to
+    # mail an address that is conclusively bad (malformed, no mail server, or a mailbox
+    # the server rejects). An inconclusive check never blocks. Cold outreach gets the
+    # full SMTP RCPT probe; real postings get the cheaper MX-only check.
+    if verify and not test and (settings().get("auto_apply") or {}).get("validate_recipients", True):
+        from . import emailcheck
+        bad = [v for v in (emailcheck.check(a, probe=outreach, from_addr=from_addr or "")
+                           for a in to) if not v["ok"]]
+        if bad:
+            reason = "undeliverable recipient: " + "; ".join(
+                f"{b['email']} ({b['detail']})" for b in bad)
+            if not dry:
+                with db.connect() as con:
+                    db.update(con, lid, status="enriched", actor="auto-apply:verify",
+                              note=reason + " - needs a valid address before it can send")
+            return {"id": lid, "sent": False, "reason": reason, "undeliverable": True}
 
     full_name = ((profile().get("candidate") or {}).get("name") or "").strip()
     msg = EmailMessage()
@@ -161,7 +183,7 @@ def _sent_today(con, actor: str) -> int:
     return r["n"] if r else 0
 
 
-def scan(dry: bool = False, force: bool = False) -> dict:
+def scan(dry: bool = False, force: bool = False, verify: bool = True) -> dict:
     """Send every `ready` email application.
 
     Applications to real postings are uncapped (auto_apply.daily_cap, 0=unlimited).
@@ -191,14 +213,14 @@ def scan(dry: bool = False, force: bool = False) -> dict:
             if cold_cap and (outreach_today + o_sent) >= cold_cap:
                 results.append({"id": r["id"], "sent": False, "reason": f"cold-email cap {cold_cap} reached"})
                 continue
-            res = send_one(r["id"], dry=dry, force=force)
+            res = send_one(r["id"], dry=dry, force=force, verify=verify)
             if res.get("sent"):
                 o_sent += 1
         else:
             if cap and (posting_today + p_sent) >= cap:
                 results.append({"id": r["id"], "sent": False, "reason": f"daily cap {cap} reached"})
                 continue
-            res = send_one(r["id"], dry=dry, force=force)
+            res = send_one(r["id"], dry=dry, force=force, verify=verify)
             if res.get("sent"):
                 p_sent += 1
         results.append(res)

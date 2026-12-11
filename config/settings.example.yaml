@@ -27,6 +27,11 @@ auto_apply:
   channels: [email]              # auto-submittable channels: email | public_form
   sender_email: "you@example.com"   # applications are sent FROM this address
   daily_cap: 0                   # 0 = no cap on applications to real postings
+  validate_recipients: true      # before sending, check the To: address is deliverable
+                                 # (MX for all; a live SMTP RCPT probe for cold outreach).
+                                 # A conclusively dead address is NOT mailed - the listing
+                                 # drops back to 'enriched' so a real address can be found.
+                                 # Protects sender reputation from bounces.
   # Speculative cold outreach to recently funded companies (source starts with
   # "funded"/"outreach"). THROTTLED separately, and MUST use a dedicated throwaway
   # account - never your personal address - so a spam flag can't hit the account you
