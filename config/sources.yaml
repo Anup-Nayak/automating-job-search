@@ -1,0 +1,187 @@
+# Automated sources. Each one is fetched by a script (no AI) on its own cadence.
+# Types: hn | greenhouse | lever | ashby (via companies.yaml) | json_api | rss | github_list | pagewatch | inbox
+# channel: job (tailored applications) | expert_platform (one profile per platform, alert fast)
+# verified: false means the URL/format came from memory or a web page and has not been
+# tested from your machine yet. `python3 -m jobagent sources --test` checks them.
+#
+# Sites that need a login (LinkedIn, Wellfound, YC Work at a Startup, Mercor dashboard,
+# Internshala, Unstop...) are NOT here on purpose. See docs/ACCOUNTS.md (manual lane).
+
+sources:
+  - name: manual
+    type: inbox                       # URLs you paste into inbox/urls.txt, one per line; always shortlisted
+    channel: job
+    every_minutes: 10
+    enabled: true
+    verified: true
+
+  - name: hn_who_is_hiring
+    type: hn
+    thread_title: "Ask HN: Who is hiring?"
+    channel: job
+    every_minutes: 180
+    enabled: true
+    verified: false
+
+  - name: hn_seeking_freelancer
+    type: hn
+    thread_title: "Ask HN: Freelancer? Seeking freelancer?"
+    only_prefix: "SEEKING FREELANCER"   # keep only posts from people hiring
+    channel: job
+    every_minutes: 360
+    enabled: false                      # 2026-12: whoishiring no longer posts this monthly
+                                        # thread (only "Who is hiring?"/"Who wants to be hired?").
+                                        # Re-enable if it returns.
+    verified: false
+
+  - name: ats_companies
+    type: ats                           # Greenhouse / Lever / Ashby boards in companies.yaml
+    channel: job
+    every_minutes: 360
+    enabled: true
+    verified: false
+
+  - name: remoteok
+    type: json_api
+    url: https://remoteok.com/api
+    items_path: ""                      # top-level list
+    skip_first: 1                       # first element is a legal notice
+    map: {id: id, title: position, company: company, location: location, url: url, description: description, posted_at: date, pay_min: salary_min, pay_max: salary_max, tags: tags}
+    channel: job
+    every_minutes: 240
+    enabled: true
+    verified: false
+
+  - name: remotive_software
+    type: json_api
+    url: https://remotive.com/api/remote-jobs?category=software-dev
+    items_path: jobs
+    map: {id: id, title: title, company: company_name, location: candidate_required_location, url: url, description: description, posted_at: publication_date, pay_text: salary, employment_type: job_type}
+    channel: job
+    every_minutes: 720                  # Remotive asks for few requests per day
+    enabled: true
+    verified: false
+
+  - name: jobicy
+    type: json_api
+    url: https://jobicy.com/api/v2/remote-jobs?count=50&industry=dev
+    items_path: jobs
+    map: {id: id, title: jobTitle, company: companyName, location: jobGeo, url: url, description: jobDescription, posted_at: pubDate, employment_type: jobType}
+    channel: job
+    every_minutes: 720
+    enabled: true
+    verified: false
+
+  - name: weworkremotely_programming
+    type: rss
+    url: https://weworkremotely.com/categories/remote-programming-jobs.rss
+    channel: job
+    every_minutes: 240
+    enabled: true
+    verified: false
+
+  - name: weworkremotely_backend
+    type: rss
+    url: https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss
+    channel: job
+    every_minutes: 240
+    enabled: true
+    verified: false
+
+  - name: weworkremotely_devops
+    type: rss
+    url: https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss
+    channel: job
+    every_minutes: 240
+    enabled: true
+    verified: false
+
+  - name: weworkremotely_fullstack
+    type: rss
+    url: https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss
+    channel: job
+    every_minutes: 240
+    enabled: true
+    verified: false
+
+  # Added at setup (2026-12-07), tested live: public JSON, no login, India-eligible remote.
+  - name: arbeitnow
+    type: json_api
+    url: https://www.arbeitnow.com/api/job-board-api
+    items_path: data
+    map: {id: slug, title: title, company: company_name, location: location, url: url, description: description, posted_at: created_at, employment_type: job_types, tags: tags, remote: remote}
+    channel: job
+    every_minutes: 240
+    enabled: true
+    verified: true
+
+  - name: himalayas
+    type: json_api
+    url: https://himalayas.app/jobs/api?limit=100
+    items_path: jobs
+    map: {id: guid, title: title, company: companyName, location: locationRestrictions, url: guid, apply_url: applicationLink, description: description, posted_at: pubDate, employment_type: employmentType, pay_min: minSalary, pay_max: maxSalary, tags: categories}
+    channel: job
+    every_minutes: 240
+    enabled: true
+    verified: true
+
+  # GitHub internship lists. Mostly US on-site roles; the prefilter keeps remote/India ones.
+  - name: gh_simplify_offseason
+    type: github_list
+    repo: SimplifyJobs/Summer2027-Internships
+    path: README-Off-Season.md
+    channel: job
+    every_minutes: 360
+    enabled: true
+    verified: false
+
+  - name: gh_simplify_summer
+    type: github_list
+    repo: SimplifyJobs/Summer2027-Internships
+    path: README.md
+    channel: job
+    every_minutes: 360
+    enabled: true
+    verified: false
+
+  - name: gh_vanshb03
+    type: github_list
+    repo: vanshb03/Summer2027-Internships
+    path: README.md
+    channel: job
+    every_minutes: 360
+    enabled: true
+    verified: false
+
+  - name: gh_speedyapply_swe
+    type: github_list
+    repo: speedyapply/2027-SWE-College-Jobs
+    path: README.md
+    channel: job
+    every_minutes: 360
+    enabled: true
+    verified: false
+
+  # Expert / AI-training platforms: public listing pages, watched for new links.
+  # If a page renders with JavaScript, the fetcher finds 0 links and the source shows
+  # as failing; the scout (Mode C) then finds a JSON endpoint or moves it to manual.
+  - name: mercor_listings
+    type: pagewatch
+    url: https://work.mercor.com/jobs
+    link_pattern: "/jobs/list_"
+    channel: expert_platform
+    company: Mercor
+    every_minutes: 60
+    enabled: false                      # 2026-12: 403 to automated requests (bot-protected);
+                                        # no public listing JSON found. Manual lane: docs/ACCOUNTS.md.
+    verified: false
+
+  - name: micro1_listings
+    type: pagewatch
+    url: https://jobs.micro1.ai/
+    link_pattern: "/post/|/jobs/"
+    channel: expert_platform
+    company: micro1
+    every_minutes: 60
+    enabled: false                      # URL unverified: setup/scout should confirm, then enable
+    verified: false

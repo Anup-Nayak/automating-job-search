@@ -1,0 +1,31 @@
+% Cover letter template. The tailor copies this to <app_dir>/cover_letter.tex and
+% replaces the four \newcommand values and the body. Keep it to one page.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8em}
+\pagestyle{empty}
+
+\newcommand{\candidatename}{Your Name}
+\newcommand{\candidatecontact}{you@example.com \;|\; github.com/you \;|\; New Delhi, India (IST)}
+\newcommand{\company}{Company}
+\newcommand{\role}{Role}
+
+\begin{document}
+{\Large\textbf{\candidatename}}\\
+\candidatecontact
+
+\today
+
+Re: \role{} at \company
+
+Hello \company{} team,
+
+% BODY: 180-250 words, from cover_letter.md. Every claim traceable to facts.yaml.
+
+Best regards,\\
+\candidatename
+\end{document}

@@ -1,0 +1,49 @@
+# Copy this file to config/settings.yaml and adjust.
+# config/settings.yaml is gitignored (it holds your sender addresses).
+# Runtime settings for the scripts and the scheduler.
+# Personal preferences (roles, pay, dates) live in config/profile.yaml.
+
+timezone: Asia/Kolkata
+
+resume:
+  master: main.tex          # file name inside profile/resume/
+  build_tool: latexmk       # latexmk | pdflatex | tectonic
+
+notify:
+  server: https://ntfy.sh   # free public server; topic comes from .env (NTFY_TOPIC)
+  summary_every_minutes: 120
+  quiet_hours: ["00:30", "08:00"]
+  digest_time: "19:30"
+  instant_alert_channels: [expert_platform]
+  instant_alert_min_fit: 60
+
+# Auto-apply: when enabled, agents SUBMIT ready applications whose channel is
+# auto-submittable (email applications, and public web forms with NO login / NO
+# account / NO CAPTCHA / NO identity step) and mark them `applied`. Everything behind
+# a login/account/CAPTCHA/AI-interview is always queued for the human. See CLAUDE.md
+# rule 2. Starts OFF; turn on only after a sender is configured.
+auto_apply:
+  enabled: false
+  channels: [email]              # auto-submittable channels: email | public_form
+  sender_email: "you@example.com"   # applications are sent FROM this address
+  daily_cap: 0                   # 0 = no cap on applications to real postings
+  # Speculative cold outreach to recently funded companies (source starts with
+  # "funded"/"outreach"). THROTTLED separately, and MUST use a dedicated throwaway
+  # account - never your personal address - so a spam flag can't hit the account you
+  # rely on. App password in .env APPLY_COLD_EMAIL_APP_PASSWORD.
+  cold_email:
+    sender_email: "dedicated-throwaway@example.com"
+    daily_cap: 10                # ramp: start ~10/day; raise slowly as the account ages
+    ramp_note: "Mail providers throttle/suspend accounts that bulk-mail strangers; keep cold sends paced."
+
+pipeline:
+  batch_size: 30
+  max_listing_age_days: 45
+  discovery_weekday: sunday
+
+scheduler:
+  tick_minutes: 10
+  claude_min_gap_minutes: 30
+  claude_timeout_minutes: 90
+  backoff_minutes_on_limit: 60
+  claude_command: ["claude", "-p", "/run", "--permission-mode", "acceptEdits", "--output-format", "json"]

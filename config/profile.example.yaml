@@ -1,0 +1,73 @@
+# Copy this file to config/profile.yaml and fill in your own details.
+# config/profile.yaml is gitignored (it is personal and never published).
+# Read by the prefilter script, the screener, the tailor and the assisted-apply tool.
+
+candidate:
+  name: "Your Name"
+  email: "you@example.com"
+  phone: "+00-0000000000"
+  links:
+    github: "https://github.com/your-handle"
+    linkedin: "https://www.linkedin.com/in/your-handle/"
+    website: ""
+  education: "Your degree, institution, graduation year, GPA"
+  based_in: "City, Country (timezone)"
+  work_authorization: "Your citizenship / work-authorization summary."
+  relocation: "Remote preferred / open to on-site, visa needs, etc."
+  available_from: "immediately"
+  available_until: "YYYY-MM-DD"
+  hours_per_week: "up to 40, flexible; timezone overlap you can offer"
+  notice_period: "none"
+
+# Standard values the assisted-apply tool uses to pre-fill ATS form fields.
+apply_defaults:
+  country: "Your country"
+  residence: "Your country"
+  nationality: "Your nationality"
+  city: "Your city"
+  state: "Your state/province"
+  school: "Your university"
+  degree: "Your degree"
+  gpa: "Your GPA"
+  employer: "Most recent employer (for 'current/previous employer' fields)"
+  job_title: "Most recent job title"
+  where_heard: "Other online job boards"
+  previous_founder: "No"
+  open_source: "One or two lines on an open-source contribution, if any."
+  availability: "When you can start and how many hours/week."
+
+targets:
+  # Title keywords that make a listing worth screening (case-insensitive substring).
+  roles:
+    - software engineer
+    - backend
+    - infrastructure
+    - systems
+    - machine learning
+    - ml engineer
+    - data engineer
+    - intern
+  exclude_title:
+    - senior
+    - staff
+    - principal
+    - lead
+    - manager
+    - director
+    - sales
+    - marketing
+    - recruiter
+  remote_ok_tokens: [remote, anywhere, worldwide, global, distributed, wfh, work from home]
+  # "Remote in <region>" = remote but only for residents there -> filtered out unless
+  # the location also says worldwide / your region.
+  remote_restricted_regions: [usa, us, united states, canada, uk, united kingdom, europe, eu, emea]
+  india_city_tokens: [your-city, your-region]
+  onsite_india_ok: true          # on-site roles in your home country allowed
+  onsite_abroad_ok: true         # on-site abroad OK for a strong offer (relocation/visa permitting)
+  min_pay:                       # RECOMMENDED floors, not strict - used for scoring only
+    inr_per_month: 40000
+    usd_per_hour: 6
+  expected_pay: "Open to the role's standard rate; flexible for a strong role."
+
+screening:
+  shortlist_threshold: 55

@@ -1,0 +1,24 @@
+# Company job boards with public, no-login APIs. The scout adds more over time.
+# Board tokens are the slug in the board URL:
+#   Greenhouse  https://boards.greenhouse.io/<token>     -> boards-api.greenhouse.io/v1/boards/<token>/jobs
+#   Lever       https://jobs.lever.co/<token>            -> api.lever.co/v0/postings/<token>?mode=json
+#   Ashby       https://jobs.ashbyhq.com/<token>         -> api.ashbyhq.com/posting-api/job-board/<token>
+# A wrong token just logs a 404 for that company; it never stops the run.
+# Most big companies won't hire remote interns from India; the prefilter and screener
+# drop those listings. The real value is in smaller remote-first startups the scout finds.
+
+greenhouse:
+  - anthropic
+  - databricks
+  - cloudflare
+  - gitlab
+  - stripe
+lever:
+  - palantir
+ashby:
+  - openai
+  - linear
+  - supabase
+  - ramp
+  - remanence   # funded Nov 2026 (scout); continual-learning/RL platform, Paris/London
+  - traversal   # funded Nov 2026 (scout); AI SRE/incident agents, NYC

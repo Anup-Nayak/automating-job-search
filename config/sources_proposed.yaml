@@ -1,0 +1,7 @@
+# Written by the scout (discovery mode). The human approves; approved entries move
+# to sources.yaml (automated) or docs/ACCOUNTS.md (manual lane).
+#
+# 2026-12-07: arbeitnow, himalayas (and weworkremotely_fullstack) accepted and moved
+# into sources.yaml. The scout runs discovery weekly (Sundays) and appends new
+# candidates here for review.
+proposals: []
