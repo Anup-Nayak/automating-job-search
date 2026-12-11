@@ -1,0 +1,28 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+state/
+logs/
+# generated candidate application artifacts - keep local, never publish
+applications/
+tracker.xlsx
+tracker.csv
+tracker.new.xlsx
+
+# personal data - the public repo is generic infra only, nothing personal
+profile/
+config/profile.yaml
+config/settings.yaml
+docs/ACCOUNTS.md
+proposals/funded_companies.md
+proposals/funded_outreach.yaml
+MANUAL_TODAY.md
+inbox/
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.out
+*.zip
